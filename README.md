@@ -60,3 +60,7 @@ fs.writeFileSync('sheet.html', out.html);
 ## 兼容性
 
 现代浏览器（Chrome / Edge / Firefox / Safari 16+）。用到了 CSS `zoom`、`grid`、`color-mix` 与 `details`，旧版 IE 不支持。
+
+## 立即开始
+
+- [直接使用](https://meet7th.github.io/Answer-Sheet/)
