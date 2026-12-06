@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Answer Sheet · 答题卡生成器</title>
+<link rel="stylesheet" href="css/answer-sheet.css" />
+</head>
+<body>
+
+<header class="toolbar no-print">
+  <div class="brand">
+    <i class="dot"></i>
+    <b>Answer Sheet</b>
+    <span>答题卡生成器</span>
+  </div>
+
+  <div class="chips">
+    <span class="chip"><em>页数</em><b id="chipPages">–</b></span>
+    <span class="chip"><em>板块</em><b id="chipSections">–</b></span>
+    <span class="chip"><em>题目</em><b id="chipQuestions">–</b></span>
+    <span class="chip"><em>纸张</em><b>A4</b></span>
+  </div>
+
+  <div class="actions">
+    <select class="btn" id="presetSelect" title="套用预设模板">
+      <option value="">预设模板…</option>
+      <option value="math">数学（标准）</option>
+      <option value="chinese">语文（含作文）</option>
+      <option value="college">大学期末</option>
+      <option value="plain">空白模板</option>
+    </select>
+    <button class="btn" id="btnFit" title="在 100% 与适应宽度之间切换">适应宽度</button>
+    <button class="btn" id="btnRestore" title="恢复默认示例参数">恢复示例</button>
+    <button class="btn primary" id="btnPrint" title="打印或另存为 PDF">导出 PDF</button>
+  </div>
+</header>
+
+<main class="app">
+  <aside class="panel no-print" id="panel">
+
+    <details open>
+      <summary><i>1</i>试卷信息</summary>
+      <div class="fields">
+        <label class="field"><span>考试名称</span>
+          <input id="fExamName" type="text" maxlength="60" /></label>
+        <label class="field"><span>答题卡名称</span>
+          <input id="fCardName" type="text" maxlength="20" /></label>
+
+        <div class="field">
+          <span>考生信息栏（勾选显示，文字可改）</span>
+          <div class="info-fields" id="infoGrid"></div>
+        </div>
+
+        <div class="grid2">
+          <label class="field"><span>考生号位数</span>
+            <input id="fIdDigits" type="number" min="4" max="16" step="1" /></label>
+          <label class="field"><span>页脚提示</span>
+            <input id="fFootNote" type="text" maxlength="60" /></label>
+        </div>
+
+        <div class="field row" style="gap:14px;flex-wrap:wrap">
+          <label class="check" style="margin:0"><input id="fMarks" type="checkbox" />打印定位块</label>
+          <label class="check" style="margin:0"><input id="fExtras" type="checkbox" />试卷类型区</label>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary><i>2</i>注意事项</summary>
+      <div class="fields">
+        <label class="check" style="margin:0"><input id="fNotes" type="checkbox" />显示注意事项</label>
+        <label class="field"><span>标题</span>
+          <input id="fNotesTitle" type="text" maxlength="12" /></label>
+        <label class="field"><span>正文（一行一条，数字开头自动编号；超长自动折行）</span>
+          <textarea id="fNotesBody" rows="8" spellcheck="false"></textarea></label>
+        <p class="hint">每条以「1.」开头即自动排成悬挂缩进；留空则不显示。</p>
+      </div>
+    </details>
+
+    <details open>
+      <summary><i>3</i>板块与题目</summary>
+      <div class="fields">
+        <div class="section-list" id="sectionList"></div>
+
+        <div class="btn-row">
+          <button class="btn ghost add" data-add="choice">＋ 涂卡</button>
+          <button class="btn ghost add" data-add="blank">＋ 横线</button>
+          <button class="btn ghost add" data-add="essay">＋ 作答区</button>
+        </div>
+
+        <div class="grid2">
+          <label class="field"><span>标题自动编号</span>
+            <select id="fNumberStyle">
+              <option value="cn">一、二、三</option>
+              <option value="part">第一部分</option>
+              <option value="none">不编号</option>
+            </select></label>
+          <div class="field"><span>题号（跨板块连续）</span>
+            <button class="btn ghost" id="btnRenumber">按顺序重排</button></div>
+        </div>
+
+        <p class="hint">拖动卡片左侧 <b>⠿</b> 可调整板块顺序；板块可任意改名、改题型，第一部分不一定是选择题。</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><i>4</i>外观</summary>
+      <div class="fields">
+        <div class="field">
+          <span>主题色</span>
+          <div class="color-row">
+            <button class="swatch" data-color="#e8318f" style="background:#e8318f" title="品红"></button>
+            <button class="swatch" data-color="#1f5fd0" style="background:#1f5fd0" title="藏青"></button>
+            <button class="swatch" data-color="#0f8f6b" style="background:#0f8f6b" title="墨绿"></button>
+            <button class="swatch" data-color="#7d3fc4" style="background:#7d3fc4" title="紫罗兰"></button>
+            <button class="swatch" data-color="#b8860b" style="background:#b8860b" title="赭金"></button>
+            <button class="swatch" data-color="#1a1a1a" style="background:#1a1a1a" title="墨黑"></button>
+            <input type="color" id="fColor" value="#e8318f" title="自定义颜色" />
+          </div>
+        </div>
+        <div class="field row" style="gap:14px;flex-wrap:wrap">
+          <label class="check" style="margin:0"><input id="fMono" type="checkbox" />单色（黑白）</label>
+          <label class="check" style="margin:0"><input id="fZoom" type="checkbox" />适应窗口</label>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary><i>5</i>数据</summary>
+      <div class="fields">
+        <div class="btn-row">
+          <button class="btn ghost" id="btnExportJson">导出参数</button>
+          <button class="btn ghost" id="btnImportJson">导入参数</button>
+        </div>
+        <input type="file" id="fileInput" accept="application/json,.json" hidden />
+        <button class="btn ghost danger block" id="btnClear">清空所有板块</button>
+        <p class="hint" id="saveHint">参数自动保存在本机浏览器中。</p>
+      </div>
+    </details>
+
+    <div class="panel-foot">
+      <p class="hint">打印：纸张 A4、缩放 100%、边距“无”，并勾选「背景图形」。</p>
+    </div>
+  </aside>
+
+  <section class="stage" id="stage">
+    <div class="sheets" id="sheets"></div>
+  </section>
+</main>
+
+<script src="js/sheet-model.js"></script>
+<script src="js/answer-sheet.js"></script>
+</body>
+</html>
